@@ -1,0 +1,11 @@
+# vox-director dependencies
+# Core
+Pillow>=10.0
+requests>=2.28
+
+# Stealth browser automation (Google Opal / Flow)
+camoufox>=0.5.0
+
+# Note: camoufox pulls in playwright automatically.
+# After install, run: camoufox fetch
+# to download the anti-detect Firefox binary.

@@ -18,8 +18,11 @@ any coding agent that can read instructions and run scripts can drive it.
 ## Requirements
 
 - `ATLASCLOUD_API_KEY` in the environment — https://www.atlascloud.ai/console/api-keys
+  **OR** `"provider": "google_stealth"` with `accounts_cookies.json` (see
+  `accounts_cookies.json.example`)
 - `ffmpeg` + `ffprobe`
 - Python 3 with `pillow`
+- If using stealth provider: `pip install camoufox && camoufox fetch`
 
 ## Agent notes
 

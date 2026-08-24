@@ -45,9 +45,12 @@ between "a real Vox collage" and "a moving PowerPoint".
 ## Prerequisites (check, don't skip)
 
 - `echo "${ATLASCLOUD_API_KEY:+set}"` — if empty, tell the user to set it (get one at
-  https://www.atlascloud.ai/console/api-keys) and stop.
+  https://www.atlascloud.ai/console/api-keys) and stop. **OR** if using
+  `"provider": "google_stealth"`, ensure `accounts_cookies.json` exists instead.
 - `command -v ffmpeg ffprobe` — required for assembly (`brew install ffmpeg` on macOS).
 - `python3 -c "import PIL"` — Pillow, for captions/watermark overlays.
+- **If using google_stealth provider**: `pip install camoufox && camoufox fetch` and
+  `accounts_cookies.json` in the project root.
 
 ## Standard workflow (topic → film)
 
@@ -284,9 +287,28 @@ API / ffmpeg gotcha (auth header, curl downloads, no-libass captions, content bl
 Read it before debugging any failure — most failures are already documented there.
 
 **Backends are pluggable.** Every API call goes through a **provider** (`scripts/provider.py`);
-Atlas Cloud is the default and only backend today. Set `"provider"` in beats.json to route to a
-different backend once one is added — the stage scripts don't change. `scripts/provider.py`'s
-`run_jobs()` also does the submit/poll with **auto-resubmit on a stalled or failed job**.
+Atlas Cloud is the default. Two backends are available today:
+- `"provider": "atlas_cloud"` (default) — Atlas Cloud API, fully remote.
+- `"provider": "google_stealth"` — Camoufox anti-detect browser automation via your own
+  Google AI Pro consumer accounts (5-10 accounts for rotation). Images via Google Flow
+  (Imagen), video via Google Opal (Veo Flash). Audio/TTS/music and background removal
+  still route through Atlas Cloud as a fallback. Requires `accounts_cookies.json` in the
+  project root (see `accounts_cookies.json.example`).
+
+Set `"provider"` in beats.json to route — the stage scripts don't change.
+`scripts/provider.py`'s `run_jobs()` also does the submit/poll with **auto-resubmit on a
+stalled or failed job**.
+
+### Google Stealth setup (alternative to Atlas Cloud credits)
+
+1. Install: `pip install camoufox && camoufox fetch`
+2. Export cookies from 5-10 Google AI Pro accounts (use Cookie-Editor or EditThisCookie
+   browser extension — export all `.google.com` cookies as JSON for each account)
+3. Place in `accounts_cookies.json` (see `accounts_cookies.json.example` for format)
+4. Set `"provider": "google_stealth"` in beats.json
+5. Run `python3 scripts/test_stealth_worker.py` to verify before batch runs
+6. The worker rotates accounts automatically, handles rate limits with cooldown, and
+   falls back to Atlas Cloud for any failed stealth generation.
 
 ## Advanced: element-level motion collage
 

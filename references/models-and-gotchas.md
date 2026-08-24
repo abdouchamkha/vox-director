@@ -79,3 +79,39 @@ The local ffmpeg is minimal: **no libass, no drawtext** (no libfreetype). So:
 
 A ~30s standard film ≈ **$0.8–1.0** (6 keyframes + 6 clips + VO + music). The element-level
 advanced path is pricier (~$1.5) because of ~15 background-removal calls.
+
+## Google Stealth Provider (alternative to Atlas Cloud credits)
+
+When `"provider": "google_stealth"` is set in beats.json, images and video are generated
+via Camoufox browser automation on Google's consumer web interfaces. This is designed for
+users with 5-10 Google AI Pro subscription accounts who want to leverage their existing
+subscriptions instead of paying Atlas Cloud per-call.
+
+### How it works
+- **Image generation**: Google Flow (ImageFX) — Imagen on the consumer web interface
+- **Video generation**: Google Opal (opal.google) — Veo Flash on the consumer web interface
+- **Audio/TTS/Music**: Still routes through Atlas Cloud (no stealth alternative)
+- **Background removal**: Still routes through Atlas Cloud (no stealth alternative)
+
+### Models (web interface, not API)
+| Job | Interface | URL |
+|---|---|---|
+| Keyframe / collage poster | Google Flow (ImageFX) | aitestkitchen.withgoogle.com/tools/image-fx |
+| Animate (non-real content) | Google Opal (Veo Flash) | opal.google |
+
+### Gotchas (stealth-specific)
+1. **Camoufox is not headless by default** — the anti-detect Firefox needs a display
+   (X11/Wayland on Linux, native on macOS). Use `--headless` only with a virtual display
+   (`Xvfb`). On macOS the headed mode works natively.
+2. **Cookie expiration** — Google session cookies expire after ~2-4 weeks. Re-export
+   periodically. If authentication challenges appear, the account is auto-throttled.
+3. **Account rotation** — the worker rotates through accounts round-robin, skipping
+   throttled accounts. A throttled account cools down for 5 minutes (configurable).
+4. **DOM selectors change** — Google's web UIs are not versioned APIs. Selectors in
+   `google_stealth_worker.py` use multiple fallback strategies. If Google redesigns their
+   UI, update the selectors. Debug screenshots are saved on failure.
+5. **Rate limits** — Google enforces per-account rate limits on the web interface.
+   With 5-10 accounts rotating, typical throughput is ~3-5 images/minute and ~1-2
+   videos/minute. The 5-minute cooldown per account handles bursts.
+6. **Content policy** — Opal applies its own content policy. Blocked prompts will
+   trigger the rate-limit detector and auto-failover to the next account.

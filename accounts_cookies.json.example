@@ -1,0 +1,98 @@
+{
+  "_comment": "Google account cookies for stealth automation. Export from your browser using a cookie export extension (e.g. EditThisCookie, Cookie-Editor). You need 5-10 Google AI Pro consumer subscription accounts.",
+  "_instructions": [
+    "1. Install a cookie export browser extension (EditThisCookie or Cookie-Editor)",
+    "2. Log into your Google AI Pro account at accounts.google.com",
+    "3. Navigate to https://opal.google/ and https://aitestkitchen.withgoogle.com/tools/image-fx",
+    "4. Export ALL cookies for .google.com domain as JSON",
+    "5. Paste the cookie array into the 'cookies' field below",
+    "6. Repeat for each of your 5-10 accounts",
+    "7. Rename this file to accounts_cookies.json (remove .example)"
+  ],
+  "accounts": [
+    {
+      "account_id": "account_1",
+      "_email": "your-email-1@gmail.com",
+      "cookies": [
+        {
+          "name": "__Secure-1PSID",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/",
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "None"
+        },
+        {
+          "name": "__Secure-1PSIDTS",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/",
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "None"
+        },
+        {
+          "name": "HSID",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/"
+        },
+        {
+          "name": "SSID",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/"
+        },
+        {
+          "name": "NID",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/"
+        },
+        {
+          "name": "__Secure-1PSIDCC",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/",
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "None"
+        }
+      ]
+    },
+    {
+      "account_id": "account_2",
+      "_email": "your-email-2@gmail.com",
+      "cookies": [
+        {
+          "name": "__Secure-1PSID",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/",
+          "httpOnly": true,
+          "secure": true,
+          "sameSite": "None"
+        },
+        {
+          "name": "HSID",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/"
+        },
+        {
+          "name": "SSID",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/"
+        },
+        {
+          "name": "NID",
+          "value": "REPLACE_WITH_REAL_COOKIE_VALUE",
+          "domain": ".google.com",
+          "path": "/"
+        }
+      ]
+    }
+  ]
+}

@@ -2,14 +2,20 @@
 """
 Provider abstraction — the pluggable media backend the pipeline stages talk to.
 
-Atlas Cloud is the default and, for now, the only backend. Stages call a Provider
-(submit_image/video/audio, remove_bg, get_status, upload, download) instead of a
-concrete client, so adding a backend is: subclass Provider + one registry entry.
-Pick a backend per project with beats.json `{"provider": "atlas_cloud"}` (default).
+Backends:
+  - atlas_cloud (default): Atlas Cloud REST API (images, video, audio, TTS, music, bg removal)
+  - google_stealth: Camoufox anti-detect browser automation via Google consumer accounts
+    (images via Flow/Imagen, video via Opal/Veo Flash; audio/bg-removal fall back to Atlas)
+
+Stages call a Provider (submit_image/video/audio, remove_bg, get_status, upload, download)
+instead of a concrete client, so adding a backend is: subclass Provider + one registry entry.
+Pick a backend per project with beats.json `{"provider": "atlas_cloud"}` (default) or
+`{"provider": "google_stealth"}`.
 
 The layer is a thin in-process wrapper — zero extra network hops, so it does NOT
 slow the pipeline; the only cost is the API latency, which is unchanged.
 """
+import os
 import time
 from abc import ABC, abstractmethod
 
@@ -82,9 +88,31 @@ class AtlasCloudProvider(Provider):
 _REGISTRY = {"atlas_cloud": AtlasCloudProvider}
 
 
+def register_provider(name, cls):
+    """Register a new provider class at runtime."""
+    _REGISTRY[name] = cls
+
+
 def get_provider(name=None):
-    """Return a Provider instance by name (default 'atlas_cloud')."""
-    name = (name or "atlas_cloud").lower()
+    """Return a Provider instance by name (default 'atlas_cloud').
+
+    Also checks the GOOGLE_PROVIDER env var as a secondary default.
+    Providers from google_stealth_provider are auto-registered on import.
+    """
+    # Check env var for default override
+    env_default = os.environ.get("GOOGLE_PROVIDER", "").lower()
+    name = (name or env_default or "atlas_cloud").lower()
+
+    # Lazy-import the stealth provider so it registers itself
+    if name == "google_stealth" and name not in _REGISTRY:
+        try:
+            import google_stealth_provider  # noqa: F401 — registers on import
+        except ImportError:
+            raise ProviderError(
+                "google_stealth provider requires camoufox. "
+                "Install: pip install camoufox"
+            )
+
     if name not in _REGISTRY:
         raise ProviderError(f"unknown provider '{name}'; available: {list(_REGISTRY)}")
     return _REGISTRY[name]()
